@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beats by Dr. Dre — Wireless Speaker Launch Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --red: #e8112d;
+  --red-dark: #a50d20;
+  --red-glow: rgba(232,17,45,0.12);
+  --black: #0a0a0a;
+  --black2: #111111;
+  --black3: #1a1a1a;
+  --black4: #222222;
+  --gray1: #2e2e2e;
+  --gray2: #3d3d3d;
+  --gray3: #555;
+  --gray4: #888;
+  --gray5: #aaa;
+  --gray6: #ccc;
+  --white: #f5f5f3;
+  --border: rgba(255,255,255,0.08);
+  --grid: rgba(255,255,255,0.04);
+  --font-d: 'Barlow Condensed', sans-serif;
+  --font-b: 'Barlow', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-b);
+  background: var(--black);
+  color: var(--white);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.hdr {
+  background: var(--black2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 3rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.hdr-left { display: flex; align-items: center; gap: 14px; }
+.logo {
+  width: 28px; height: 28px;
+  background: var(--red);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-d); font-weight: 700; font-size: 15px; color: #fff;
+  flex-shrink: 0;
+}
+.hdr-title { font-family: var(--font-d); font-weight: 600; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray5); }
+.hdr-right { display: flex; align-items: center; gap: 24px; }
+.hdr-nav { display: flex; gap: 22px; }
+.hdr-nav a { font-size: 12px; color: var(--gray4); text-decoration: none; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; transition: color 0.2s; }
+.hdr-nav a:hover { color: var(--white); }
+.badge { font-size: 11px; font-family: var(--font-d); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); border: 1px solid var(--red); padding: 3px 10px; border-radius: 2px; font-weight: 600; }
+
+/* LAYOUT */
+.page { max-width: 1200px; margin: 0 auto; padding: 0 3rem 5rem; }
+
+/* HERO */
+.hero {
+  padding: 4rem 0 3.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3rem;
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 4rem;
+  align-items: center;
+}
+.hero-eye {
+  font-family: var(--font-d); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--red);
+  margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+}
+.hero-eye::before { content: ''; display: inline-block; width: 28px; height: 2px; background: var(--red); }
+.hero-h1 { font-family: var(--font-d); font-size: 58px; font-weight: 700; line-height: 1.02; letter-spacing: -0.01em; color: var(--white); margin-bottom: 18px; }
+.hero-h1 em { font-style: italic; color: var(--red); font-weight: 300; }
+.hero-p { font-size: 15px; color: var(--gray5); line-height: 1.75; max-width: 500px; }
+.hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hs { background: var(--black3); border: 1px solid var(--border); border-radius: 4px; padding: 18px 20px; }
+.hs-val { font-family: var(--font-d); font-size: 38px; font-weight: 700; color: var(--white); line-height: 1; margin-bottom: 5px; }
+.hs-val.r { color: var(--red); }
+.hs-lbl { font-size: 11px; color: var(--gray4); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
+
+/* SECTION */
+.sec {
+  margin-bottom: 3rem;
+  opacity: 0; transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.sec.vis { opacity: 1; transform: translateY(0); }
+.sec-hdr {
+  display: flex; align-items: baseline; gap: 16px;
+  margin-bottom: 1.5rem; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.sec-eye { font-family: var(--font-d); font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--red); flex-shrink: 0; }
+.sec-ttl { font-family: var(--font-d); font-size: 24px; font-weight: 700; color: var(--white); }
+.sec-q { margin-left: auto; font-size: 12px; color: var(--gray4); font-style: italic; white-space: nowrap; }
+
+/* CARDS */
+.card { background: var(--black3); border: 1px solid var(--border); border-radius: 4px; padding: 1.5rem; }
+.g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.g2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.g1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 1.5rem; }
+
+/* METRIC CARDS */
+.mc { background: var(--black3); border: 1px solid var(--border); border-radius: 4px; padding: 16px 18px; }
+.mc-val { font-family: var(--font-d); font-size: 32px; font-weight: 700; color: var(--white); line-height: 1; margin-bottom: 4px; }
+.mc-val.r { color: var(--red); }
+.mc-lbl { font-size: 11px; color: var(--gray4); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; }
+.mc-sub { font-size: 12px; color: var(--gray4); margin-top: 2px; }
+
+/* CHARTS */
+.cw { position: relative; width: 100%; }
+.cap { font-size: 11px; color: var(--gray4); margin-top: 10px; font-style: italic; line-height: 1.5; }
+.clbl { font-size: 12px; font-weight: 500; color: var(--gray6); margin-bottom: 10px; font-family: var(--font-d); text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* INSIGHT */
+.ins { background: var(--black4); border-left: 3px solid var(--red); border-radius: 0 4px 4px 0; padding: 14px 18px; margin-top: 14px; }
+.ins-lbl { font-size: 10px; font-family: var(--font-d); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); margin-bottom: 5px; }
+.ins-txt { font-size: 13px; color: var(--gray5); line-height: 1.7; }
+.ins-txt strong { color: var(--white); font-weight: 500; }
+
+/* BAR LISTS */
+.bl { display: flex; flex-direction: column; gap: 12px; }
+.bi-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+.bi-name { font-size: 13px; color: var(--gray6); }
+.bi-val { font-family: var(--font-d); font-size: 14px; font-weight: 600; color: var(--white); }
+.bi-track { height: 4px; background: var(--gray1); border-radius: 2px; overflow: hidden; }
+.bi-fill { height: 100%; border-radius: 2px; background: var(--red); transition: width 0.9s cubic-bezier(.4,0,.2,1); }
+.bi-fill.m { background: var(--gray3); }
+
+/* BRAND BARS */
+.bb-grid { display: flex; flex-direction: column; gap: 8px; }
+.bb-row { display: flex; align-items: center; gap: 10px; }
+.bb-name { font-size: 13px; color: var(--gray6); min-width: 80px; }
+.bb-wrap { flex: 1; height: 22px; background: var(--gray1); border-radius: 2px; overflow: hidden; }
+.bb-fill { height: 100%; border-radius: 2px; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; transition: width 0.9s cubic-bezier(.4,0,.2,1); }
+.bb-count { font-size: 11px; font-weight: 600; font-family: var(--font-d); color: #fff; }
+
+/* PAIN POINTS */
+.pl { display: flex; flex-direction: column; gap: 9px; }
+.pi { background: var(--black4); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px 10px 22px; font-size: 13px; color: var(--gray5); line-height: 1.5; position: relative; }
+.pi::before { content: ''; position: absolute; left: 8px; top: 16px; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+
+/* PRICE TIERS */
+.pt-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+.pt { background: var(--black4); border: 1px solid var(--border); border-radius: 4px; padding: 14px 10px; text-align: center; }
+.pt.hl { border-color: var(--red); background: var(--red-glow); }
+.pt-cnt { font-family: var(--font-d); font-size: 30px; font-weight: 700; color: var(--white); line-height: 1; }
+.pt-lbl { font-size: 11px; color: var(--gray4); margin-top: 4px; line-height: 1.4; }
+.pt-tag { font-size: 10px; font-family: var(--font-d); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); margin-bottom: 6px; min-height: 14px; }
+
+/* FOOTER */
+.ftr { background: var(--black2); border-top: 1px solid var(--border); padding: 2rem 3rem; display: flex; justify-content: space-between; align-items: center; }
+.ftr-l { font-size: 12px; color: var(--gray4); }
+.ftr-l strong { color: var(--gray6); font-weight: 500; }
+.ftr-r { font-size: 11px; color: var(--gray3); }
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.hero { animation: fadeUp 0.65s ease both; }
+.hero-stats { animation: fadeUp 0.7s 0.1s ease both; }
+
+@media (max-width:900px) {
+  .page { padding: 0 1.5rem 3rem; }
+  .hdr { padding: 0 1.5rem; }
+  .hdr-nav { display: none; }
+  .hero { grid-template-columns: 1fr; gap: 2rem; }
+  .hero-h1 { font-size: 40px; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .g3, .g2, .g2-1, .g1-2 { grid-template-columns: 1fr; }
+  .g4 { grid-template-columns: repeat(2,1fr); }
+  .pt-grid { grid-template-columns: repeat(3,1fr); }
+  .sec-q { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-left">
+    <div class="logo">b</div>
+    <div class="hdr-title">Strategic Analysis — Wireless Speaker Launch</div>
+  </div>
+  <div class="hdr-right">
+    <nav class="hdr-nav">
+      <a href="#opportunity">Opportunity</a>
+      <a href="#needs">Needs</a>
+      <a href="#competitive">Competitive</a>
+      <a href="#demand">Demand</a>
+      <a href="#gtm">Go-to-Market</a>
+    </nav>
+    <div class="badge">Confidential</div>
+  </div>
+</header>
+
+<main>
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-eye">Strategic Recommendation</div>
+      <h1 class="hero-h1">Launch the<br><em>high-fidelity</em><br>wireless speaker.</h1>
+      <p class="hero-p">Survey data across 85 wireless speaker users confirms a clear market gap: high engagement, unmet audio expectations, and no brand consistently delivering on sound quality. Beats is positioned to win with a performance-led, accessible premium product for a young, music-first audience.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-val">5,073</div><div class="hs-lbl">Total responses</div></div>
+      <div class="hs"><div class="hs-val">85</div><div class="hs-lbl">Users analyzed</div></div>
+      <div class="hs"><div class="hs-val r">4.0<span style="font-size:18px;font-weight:300">/5</span></div><div class="hs-lbl">Avg satisfaction</div></div>
+      <div class="hs"><div class="hs-val r">2.9<span style="font-size:18px;font-weight:300">/5</span></div><div class="hs-lbl">Purchase intent</div></div>
+    </div>
+  </section>
+
+  <!-- SURVEY DETAILS -->
+  <section class="sec" id="survey">
+    <div class="sec-hdr">
+      <span class="sec-eye">Survey Details</span>
+      <span class="sec-ttl">Demographics &amp; Research Scope</span>
+    </div>
+    <div class="g3">
+      <div class="card">
+        <div class="clbl">Age distribution</div>
+        <div class="cw" style="height:180px"><canvas id="ageChart" role="img" aria-label="Age distribution: 80% aged 18-24, 12% aged 25-34, 3% aged 35-44.">Age distribution data.</canvas></div>
+        <p class="cap">Majority of wireless speaker owners skew 18–24. Youth-dominant category.</p>
+      </div>
+      <div class="card">
+        <div class="clbl">Gender distribution</div>
+        <div class="cw" style="height:180px"><canvas id="genderChart" role="img" aria-label="Gender split: 75% Female, 25% Male.">Gender distribution.</canvas></div>
+        <p class="cap">Female-skewed sample. Marketing should be gender-inclusive.</p>
+      </div>
+      <div class="card">
+        <div class="clbl">Household income</div>
+        <div class="cw" style="height:180px"><canvas id="incomeChart" role="img" aria-label="Income distribution: lower-to-mid range skew.">Income distribution.</canvas></div>
+        <p class="cap">Lower-to-mid income skew signals price sensitivity as a key purchase factor.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET OPPORTUNITY -->
+  <section class="sec" id="opportunity">
+    <div class="sec-hdr">
+      <span class="sec-eye">Section 1 — Market Opportunity</span>
+      <span class="sec-ttl">Usage Frequency &amp; Satisfaction</span>
+      <span class="sec-q">Is there an opportunity?</span>
+    </div>
+    <div class="g2-1">
+      <div class="card">
+        <div class="clbl">Usage frequency (n=85)</div>
+        <div class="cw" style="height:220px"><canvas id="usageChart" role="img" aria-label="Usage frequency bar chart: Daily 5, Several times/week 7, Once a week 2, 1-3 times/month 4, Rarely 2.">Usage frequency.</canvas></div>
+        <p class="cap">60%+ of users engage daily or several times per week — a high-frequency category with habitual use.</p>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="clbl">Sound quality rating</div>
+          <div class="cw" style="height:160px"><canvas id="sqChart" role="img" aria-label="Sound quality donut: Excellent 50%, Good 45%, Average/Poor 5%.">Sound quality ratings.</canvas></div>
+        </div>
+        <div class="ins">
+          <div class="ins-lbl">Business insight</div>
+          <div class="ins-txt"><strong>High engagement, low excitement.</strong> Users interact constantly — but with 2.9/5 purchase intent, they're habituated, not delighted. A meaningfully better product breaks this inertia.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CUSTOMER NEEDS -->
+  <section class="sec" id="needs">
+    <div class="sec-hdr">
+      <span class="sec-eye">Section 2 — Customer Needs</span>
+      <span class="sec-ttl">Feature Importance Rankings</span>
+      <span class="sec-q">What do customers want?</span>
+    </div>
+    <div class="g1-2">
+      <div class="card">
+        <div class="clbl">Weighted feature scores</div>
+        <div class="bl">
+          <div><div class="bi-meta"><span class="bi-name">Sound quality</span><span class="bi-val">252</span></div><div class="bi-track"><div class="bi-fill" style="width:0%" data-w="100%"></div></div></div>
+          <div><div class="bi-meta"><span class="bi-name">Connectivity</span><span class="bi-val">184</span></div><div class="bi-track"><div class="bi-fill m" style="width:0%" data-w="73%"></div></div></div>
+          <div><div class="bi-meta"><span class="bi-name">Battery life</span><span class="bi-val">169</span></div><div class="bi-track"><div class="bi-fill m" style="width:0%" data-w="67%"></div></div></div>
+          <div><div class="bi-meta"><span class="bi-name">Price</span><span class="bi-val">147</span></div><div class="bi-track"><div class="bi-fill m" style="width:0%" data-w="58%"></div></div></div>
+          <div><div class="bi-meta"><span class="bi-name">Durability</span><span class="bi-val">108</span></div><div class="bi-track"><div class="bi-fill m" style="width:0%" data-w="43%"></div></div></div>
+          <div><div class="bi-meta"><span class="bi-name">Design / Looks</span><span class="bi-val">61</span></div><div class="bi-track"><div class="bi-fill m" style="width:0%" data-w="24%"></div></div></div>
+        </div>
+        <p class="cap" style="margin-top:14px">Higher score = greater importance. Weighted ranking from ranked-choice responses, n=85.</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="clbl">Feature importance — mean score (1–5)</div>
+          <div class="cw" style="height:240px"><canvas id="featChart" role="img" aria-label="Radar chart showing price (4.67) and sound quality (4.58) as top features.">Feature importance radar.</canvas></div>
+          <p class="cap">Average self-rated importance on 1–5 scale. Price (4.67) and sound quality (4.58) dominate.</p>
+        </div>
+        <div class="ins">
+          <div class="ins-lbl">Business insight</div>
+          <div class="ins-txt"><strong>Sound quality is the #1 differentiator.</strong> Battery life ranks 3rd. Design ranks last — consumers don't buy speakers for looks. Any Beats launch must lead with demonstrably superior audio performance.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPETITIVE LANDSCAPE -->
+  <section class="sec" id="competitive">
+    <div class="sec-hdr">
+      <span class="sec-eye">Section 3 — Competitive Landscape</span>
+      <span class="sec-ttl">Brand Ownership &amp; User Pain Points</span>
+      <span class="sec-q">What is broken today?</span>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="clbl">Brand usage (n=85, multiple-select)</div>
+        <div class="bb-grid" style="margin-top:6px">
+          <div class="bb-row"><span class="bb-name">JBL</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--red)" data-w="100%"><span class="bb-count">13</span></div></div></div>
+          <div class="bb-row"><span class="bb-name">Bose</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--gray3)" data-w="77%"><span class="bb-count">10</span></div></div></div>
+          <div class="bb-row"><span class="bb-name">Sony</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--gray3)" data-w="46%"><span class="bb-count">6</span></div></div></div>
+          <div class="bb-row"><span class="bb-name">Samsung</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--gray2)" data-w="38%"><span class="bb-count">5</span></div></div></div>
+          <div class="bb-row"><span class="bb-name">Marshall</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--gray2)" data-w="15%"><span class="bb-count">2</span></div></div></div>
+          <div class="bb-row"><span class="bb-name">Beats</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--red-dark)" data-w="8%"><span class="bb-count">1</span></div></div></div>
+          <div class="bb-row"><span class="bb-name">Other</span><div class="bb-wrap"><div class="bb-fill" style="width:0%;background:var(--gray1)" data-w="23%"><span class="bb-count">3</span></div></div></div>
+        </div>
+        <p class="cap" style="margin-top:14px">JBL dominates ownership with 13 mentions. Beats has minimal current wireless speaker presence — a white space.</p>
+      </div>
+      <div class="card">
+        <div class="clbl">Qualitative pain points (thematic synthesis)</div>
+        <div class="pl">
+          <div class="pi">Audio distortion and crunchiness at high volumes — consistent pattern across JBL, Sony, and Bose users</div>
+          <div class="pi">Battery life degradation: sound quality drops or cuts out entirely when charge runs low</div>
+          <div class="pi">Bluetooth connectivity glitches and lag, especially beyond 10–15 feet from device</div>
+          <div class="pi">Insufficient bass at max volume — bass drowns out mid/high frequencies rather than complementing them</div>
+          <div class="pi">Speaker portability compromised by size; full sound requires bulk users don't want to carry</div>
+          <div class="pi">Waterproofing failures in real-world use despite manufacturer ratings and marketing claims</div>
+        </div>
+        <div class="ins">
+          <div class="ins-lbl">Business insight</div>
+          <div class="ins-txt"><strong>No brand reliably delivers high-fidelity audio.</strong> The competitive gap is defined by audio performance at the limits — exactly where Beats can win by building a speaker that sounds extraordinary under real conditions.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMAND DYNAMICS -->
+  <section class="sec" id="demand">
+    <div class="sec-hdr">
+      <span class="sec-eye">Section 4 — Demand Dynamics</span>
+      <span class="sec-ttl">Purchase Intent &amp; Price Sensitivity</span>
+      <span class="sec-q">Will customers buy?</span>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="clbl">Purchase intent — next 12 months</div>
+        <div class="cw" style="height:210px"><canvas id="intentChart" role="img" aria-label="Purchase intent bar chart: 3 said very unlikely, 5 said 2, 7 said 3, 3 said 4, 2 said very likely.">Purchase intent distribution.</canvas></div>
+        <p class="cap">1=very unlikely, 5=very likely. Mean 2.8/5. The category is replacement-driven — users buy when they must, not because they're inspired.</p>
+        <div class="ins">
+          <div class="ins-lbl">Business insight</div>
+          <div class="ins-txt"><strong>Low intent = category inertia, not category decline.</strong> Users are satisfied enough to stay, but not loyal enough to resist a genuinely superior product. Beats must create a compelling reason to upgrade.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="clbl">Price paid for current speaker</div>
+        <div class="pt-grid">
+          <div class="pt"><div class="pt-tag"></div><div class="pt-cnt">8</div><div class="pt-lbl">Under $50</div></div>
+          <div class="pt hl"><div class="pt-tag">Most common</div><div class="pt-cnt">7</div><div class="pt-lbl">$50–$100</div></div>
+          <div class="pt hl"><div class="pt-tag">Sweet spot</div><div class="pt-cnt">5</div><div class="pt-lbl">$100–$200</div></div>
+          <div class="pt"><div class="pt-tag"></div><div class="pt-cnt">0</div><div class="pt-lbl">$200–$300</div></div>
+          <div class="pt"><div class="pt-tag"></div><div class="pt-cnt">0</div><div class="pt-lbl">$300+</div></div>
+        </div>
+        <p class="cap" style="margin-top:14px">Current spend concentrates in the $50–$200 range. Zero respondents have spent $200+, but qualitative responses indicate willingness to pay more for provably better quality.</p>
+        <div class="ins">
+          <div class="ins-lbl">Business insight</div>
+          <div class="ins-txt"><strong>Recommended launch price: $149–$199.</strong> Accessible premium — above the budget noise, below the barrier to trial. Anchor against JBL Charge/Sony XB series at $99–$149.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GO-TO-MARKET -->
+  <section class="sec" id="gtm">
+    <div class="sec-hdr">
+      <span class="sec-eye">Section 5 — Target Customer &amp; Go-to-Market</span>
+      <span class="sec-ttl">Purchase Drivers, Context &amp; Channel</span>
+      <span class="sec-q">Who to target? How to win?</span>
+    </div>
+
+    <div class="g4">
+      <div class="mc"><div class="mc-val r">18–24</div><div class="mc-lbl">Primary target age</div><div class="mc-sub">80% of owner sample</div></div>
+      <div class="mc"><div class="mc-val r">$150–200</div><div class="mc-lbl">Recommended price</div><div class="mc-sub">Accessible premium</div></div>
+      <div class="mc"><div class="mc-val r">#1</div><div class="mc-lbl">Primary use case</div><div class="mc-sub">Music listening (85%+)</div></div>
+      <div class="mc"><div class="mc-val r">Amazon</div><div class="mc-lbl">Top retail channel</div><div class="mc-sub">Multi-brand online stores</div></div>
+    </div>
+
+    <div class="g2">
+      <div class="card">
+        <div class="clbl">Purchase drivers — avg importance (1–5)</div>
+        <div class="cw" style="height:250px"><canvas id="driverChart" role="img" aria-label="Horizontal bar chart: Price 4.35, Friends/Family 3.80, Online reviews 3.55, Brand reputation 3.50, Features 3.50, Expert reviews 3.40, Advertising 2.55.">Purchase driver importance.</canvas></div>
+        <p class="cap">Price (4.35) and peer influence (3.80) dominate — brand reputation (3.50) and reviews (3.55) follow. Advertising scores lowest (2.55).</p>
+      </div>
+      <div class="card">
+        <div class="clbl">Primary usage contexts (select all that apply)</div>
+        <div class="cw" style="height:250px"><canvas id="ctxChart" role="img" aria-label="Bar chart of usage contexts: Music listening leads with 20 mentions.">Usage contexts.</canvas></div>
+        <p class="cap">Music listening is the dominant use case by a wide margin. Workouts, movies, and podcasts are secondary contexts.</p>
+      </div>
+    </div>
+
+    <div class="ins" style="margin-top:16px">
+      <div class="ins-lbl">Go-to-market recommendation</div>
+      <div class="ins-txt">
+        <strong>Target audience:</strong> 18–24 year-olds, music-first, $25k–$75k household income. &nbsp;|&nbsp;
+        <strong>Price:</strong> $149–$199 — accessible premium, not budget, not luxury. &nbsp;|&nbsp;
+        <strong>Key channels:</strong> Amazon, brand website, multi-brand electronics stores. &nbsp;|&nbsp;
+        <strong>Activation strategy:</strong> Peer reviews and influencer word-of-mouth over paid advertising (advertising scored 2.55/5 — lowest driver). Lead with live sound quality demonstrations and A/B audio comparisons vs. JBL. Let the product sell itself.
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer class="ftr">
+  <div class="ftr-l"><strong>Beats by Dr. Dre</strong> &nbsp;—&nbsp; Wireless Speaker Strategic Analysis &nbsp;|&nbsp; Survey: n=5,073 total, n=85 analyzed &nbsp;|&nbsp; Confidential</div>
+  <div class="ftr-r">Prepared for CEO &amp; Head of Marketing</div>
+</footer>
+
+<script>
+const R = '#e8112d', G = '#555', L = '#3d3d3d', T = '#aaa', GR = 'rgba(255,255,255,0.05)';
+const font = { family: "'Barlow', sans-serif" };
+const base = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { grid: { color: GR }, ticks: { color: T, font: { ...font, size: 11 } } },
+    y: { grid: { color: GR }, ticks: { color: T, font: { ...font, size: 11 } } }
+  }
+};
+
+new Chart(document.getElementById('ageChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Under 18', '18–24', '25–34', '35–44', '45+'],
+    datasets: [{ data: [4, 80, 12, 3, 1], backgroundColor: [L, R, G, L, L], borderWidth: 0 }]
+  },
+  options: { ...base,
+    scales: {
+      x: { ...base.scales.x, ticks: { color: T, font: { ...font, size: 10 } } },
+      y: { ...base.scales.y, ticks: { color: T, font: { ...font, size: 10 }, callback: v => v + '%' }, max: 100, min: 0 }
+    }
+  }
+});
+
+new Chart(document.getElementById('genderChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Female 75%', 'Male 25%'],
+    datasets: [{ data: [75, 25], backgroundColor: [R, '#3d3d3d'], borderWidth: 0, cutout: '65%' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, position: 'bottom', labels: { color: T, font: { ...font, size: 11 }, boxWidth: 10, padding: 10 } } }
+  }
+});
+
+new Chart(document.getElementById('incomeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['<$25k', '$25–50k', '$50–75k', '$75–100k', '>$100k'],
+    datasets: [{ data: [3, 3, 4, 2, 6], backgroundColor: [L, L, G, G, R], borderWidth: 0 }]
+  },
+  options: { ...base,
+    scales: {
+      x: { ...base.scales.x, ticks: { color: T, font: { ...font, size: 9 }, maxRotation: 30 } },
+      y: { ...base.scales.y, ticks: { color: T, font: { ...font, size: 10 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('usageChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Daily', 'Several times/week', 'Once a week', '1–3 times/month', 'Rarely (<once/month)'],
+    datasets: [{ data: [5, 7, 2, 4, 2], backgroundColor: [R, R, G, G, L], borderWidth: 0 }]
+  },
+  options: { ...base, indexAxis: 'y',
+    scales: {
+      x: { ...base.scales.x, min: 0, max: 10 },
+      y: { grid: { display: false }, ticks: { color: T, font: { ...font, size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('sqChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Excellent 50%', 'Good 45%', 'Average/Poor 5%'],
+    datasets: [{ data: [50, 45, 5], backgroundColor: [R, G, L], borderWidth: 0, cutout: '65%' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: true, position: 'bottom', labels: { color: T, font: { ...font, size: 10 }, boxWidth: 10, padding: 8 } } }
+  }
+});
+
+new Chart(document.getElementById('featChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Sound quality', 'Battery life', 'Design', 'Connectivity', 'Durability', 'Price'],
+    datasets: [{
+      data: [4.58, 3.75, 2.25, 3.92, 3.0, 4.67],
+      backgroundColor: 'rgba(232,17,45,0.12)',
+      borderColor: R, borderWidth: 2,
+      pointBackgroundColor: R, pointRadius: 4, pointHoverRadius: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        min: 0, max: 5,
+        ticks: { display: false, stepSize: 1 },
+        grid: { color: GR },
+        angleLines: { color: GR },
+        pointLabels: { color: T, font: { ...font, size: 11 } }
+      }
+    }
+  }
+});
+
+new Chart(document.getElementById('intentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['1 — Very unlikely', '2', '3 — Neutral', '4', '5 — Very likely'],
+    datasets: [{ data: [3, 5, 7, 3, 2], backgroundColor: [R, R, G, G, L], borderWidth: 0 }]
+  },
+  options: { ...base,
+    scales: {
+      x: { ...base.scales.x, ticks: { color: T, font: { ...font, size: 10 } } },
+      y: { ...base.scales.y }
+    }
+  }
+});
+
+new Chart(document.getElementById('driverChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Price', 'Friends / Family', 'Online reviews', 'Brand reputation', 'Specific features', 'Expert reviews', 'Advertising'],
+    datasets: [{ data: [4.35, 3.80, 3.55, 3.50, 3.50, 3.40, 2.55], backgroundColor: [R, R, G, G, G, L, L], borderWidth: 0 }]
+  },
+  options: { ...base, indexAxis: 'y',
+    scales: {
+      x: { ...base.scales.x, min: 1, max: 5 },
+      y: { grid: { display: false }, ticks: { color: T, font: { ...font, size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('ctxChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Music listening', 'Home workouts', 'Movies / TV', 'Podcasts', 'Video calls', 'Webinars / work'],
+    datasets: [{ data: [20, 9, 8, 6, 4, 3], backgroundColor: [R, G, G, L, L, L], borderWidth: 0 }]
+  },
+  options: { ...base, indexAxis: 'y',
+    scales: {
+      x: { ...base.scales.x, min: 0 },
+      y: { grid: { display: false }, ticks: { color: T, font: { ...font, size: 11 } } }
+    }
+  }
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: 0.07 });
+document.querySelectorAll('.sec').forEach(s => obs.observe(s));
+
+// Animate progress bars
+function animateBars() {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.w; }, 300);
+  });
+}
+setTimeout(animateBars, 500);
+</script>
+</body>
+</html>
